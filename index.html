@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090f0d">
+  <title>Estación Euler · Escape room de Cálculo I</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="juego.js" defer></script>
+</head>
+<body>
+  <main class="game-shell">
+    <section id="home" class="cover screen" aria-labelledby="home-title">
+      <div class="cover-content">
+        <h1 id="home-title" tabindex="-1">Estación <br>Euler</h1>
+        <p>Abre cuatro puertas para escapar.</p>
+        <button id="start" class="button primary cover-action" type="button">Jugar <span aria-hidden="true">→</span></button>
+        <button id="guide-open" class="text-button" type="button">¿Cómo se juega?</button>
+      </div>
+    </section>
+
+    <section id="game" class="screen" aria-labelledby="room-title" hidden>
+      <header class="game-bar">
+        <span class="wordmark">Estación Euler</span>
+        <div class="room-progress"><span id="room-count"></span><div id="progress" aria-hidden="true"></div></div>
+        <dl class="live-stats"><div><dt>Tiempo</dt><dd id="timer">00:00</dd></div><div><dt>Puntos</dt><dd id="score">0</dd></div></dl>
+      </header>
+
+      <div id="arena" class="arena">
+        <div class="world">
+          <h1 id="room-title" class="room-title" tabindex="-1"></h1>
+          <div class="scene" id="scene" aria-label="Escenario de la sala">
+            <div class="dust" aria-hidden="true"></div>
+            <div id="scene-reading" class="scene-reading" aria-hidden="true" hidden><i></i></div>
+            <div id="aperture" class="aperture" data-state="closed" aria-hidden="true">
+              <div class="door-hall"></div>
+              <div class="door-leaf door-left"></div><div class="door-leaf door-right"></div>
+              <div class="door-latch"></div>
+            </div>
+            <button id="hint-open" class="hotspot clue-spot" type="button" aria-haspopup="dialog"><span id="hint-name"></span> <span aria-hidden="true">?</span></button>
+            <button id="panel-open" class="hotspot panel-spot" type="button" aria-controls="challenge" aria-expanded="false">Panel de acceso <span aria-hidden="true">›</span></button>
+          </div>
+          <div id="instrument" class="instrument" hidden>
+            <span id="instrument-caption"></span><strong id="instrument-value"></strong>
+            <div class="instrument-track" aria-hidden="true"><div id="instrument-fill"></div><div class="instrument-marker"></div></div>
+          </div>
+          <div id="transition" class="transition" hidden>
+            <p id="scene-status" role="status"></p>
+            <button id="continue" class="button primary" type="button" hidden>Continuar <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+
+        <section id="challenge" class="drawer" aria-labelledby="question" hidden>
+          <header class="drawer-bar"><span>Panel de acceso</span><button id="panel-close" class="icon-button" type="button" aria-label="Cerrar el reto">×</button></header>
+          <div id="puzzle">
+            <h2 id="question" tabindex="-1"></h2>
+            <ul id="facts" class="facts" aria-label="Datos del reto"></ul>
+            <details class="method"><summary>Fórmula</summary><p id="formula"></p><p>Siguiente valor = valor actual + paso × tasa de cambio.</p></details>
+            <form id="step-form" novalidate>
+              <div id="work-table" class="table-wrap"></div>
+              <div class="step-actions"><button id="check-step" class="button outline small" type="submit">Comprobar fila</button><p id="step-feedback" class="feedback" role="status"></p></div>
+            </form>
+            <form id="key-form" novalidate>
+              <div class="key-title"><h3>Clave</h3><span><strong id="attempts">3</strong> <span id="attempt-label">intentos disponibles</span></span></div>
+              <p id="key-instructions" class="key-instructions"></p>
+              <div id="key-fields" class="key-fields"></div>
+              <button id="try-key" class="button primary" type="submit">Abrir puerta <span aria-hidden="true">→</span></button>
+              <p id="key-feedback" class="feedback" role="status"></p>
+            </form>
+          </div>
+          <div id="exhausted" class="exhausted" hidden>
+            <h2 id="exhausted-title" tabindex="-1">Se acabaron los intentos</h2>
+            <p>Esta sala vale 0 puntos.</p>
+            <button id="skip-room" class="button primary" type="button" hidden>Saltar sala <span aria-hidden="true">→</span></button>
+            <button id="skip-solution" class="button outline" type="button" aria-expanded="false" aria-controls="skip-explanation">Ver solución</button>
+            <div id="skip-explanation" class="explanation" hidden></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="end" class="end screen" aria-labelledby="end-title" hidden>
+      <div class="end-content">
+        <h1 id="end-title" tabindex="-1">¡Escapaste!</h1>
+        <dl class="results">
+          <div><dt>Salas resueltas</dt><dd id="final-solved"></dd></div>
+          <div><dt>Puntaje</dt><dd id="final-score"></dd></div>
+          <div><dt>Tiempo</dt><dd id="final-time"></dd></div>
+        </dl>
+        <button id="review-open" class="button outline" type="button">Ver soluciones</button>
+        <button id="restart" class="button primary" type="button">Volver a jugar</button>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="guide" class="modal" aria-labelledby="guide-title">
+    <div class="modal-title"><h2 id="guide-title">¿Cómo se juega?</h2><button id="guide-close" class="icon-button" type="button" aria-label="Cerrar la ayuda">×</button></div>
+    <ol class="guide-list"><li>Toca el panel.</li><li>Calcula la clave.</li><li>Abre la puerta.</li></ol>
+    <p>¿Te atascaste? Toca el objeto marcado con <strong>?</strong>.</p>
+    <button id="guide-play" class="button primary" type="button">Jugar</button>
+  </dialog>
+
+  <dialog id="hint-card" class="modal hint-card" aria-labelledby="hint-title" hidden>
+    <div class="modal-title"><h2 id="hint-title"></h2><button id="hint-close" class="icon-button" type="button" aria-label="Cerrar la pista">×</button></div>
+    <p id="hint-text"></p>
+    <p id="hint-author" class="hint-author"></p>
+    <button id="hint-return" class="button primary" type="button">Volver al reto <span aria-hidden="true">→</span></button>
+  </dialog>
+
+  <dialog id="review" class="modal review" aria-labelledby="review-title">
+    <div class="modal-title"><h2 id="review-title">Cuaderno de soluciones</h2><button id="review-close" class="icon-button" type="button" aria-label="Cerrar las soluciones">×</button></div>
+    <div id="review-list"></div>
+  </dialog>
+</body>
+</html>
